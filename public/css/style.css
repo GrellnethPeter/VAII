@@ -595,3 +595,80 @@ main {
     text-align: center;
     text-decoration: none;
 }
+
+/* Filtre v zozname inzerátov */
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.filter-bar input,
+.filter-bar select {
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.filter-bar input[type="search"] {
+    flex: 1;
+    min-width: 200px;
+}
+
+.filter-bar input[type="number"] {
+    width: 110px;
+}
+
+.filter-bar .btn {
+    width: auto;
+    margin-top: 0;
+}
+
+.prazdne {
+    padding: 16px;
+    text-align: center;
+    color: #64748b;
+}
+
+.my-item[hidden] {
+    display: none;
+}
+
+/* Validácia formulára */
+.form-card .neplatne {
+    border-color: #b91c1c;
+    background: #fef2f2;
+}
+
+.chyba-pole {
+    display: block;
+    min-height: 1em;
+    margin-top: 4px;
+    font-size: 13px;
+    color: #b91c1c;
+}
+
+.pocitadlo {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    text-align: right;
+    color: #64748b;
+}
+
+.pocitadlo.blizko-limitu {
+    color: #b45309;
+    font-weight: bold;
+}
+
+.nahlad-ceny {
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--primary);
+}
+
+.card[hidden] {
+    display: none;
+}

@@ -14,7 +14,7 @@ $akcia = $jeNovy
     <h2><?= $jeNovy ? 'Pridať inzerát' : 'Upraviť inzerát' ?></h2>
 </div>
 
-<form class="form-card" method="post" action="<?= $akcia ?>">
+<form class="form-card" id="inzerat-form" method="post" action="<?= $akcia ?>" novalidate>
     <?php if ($chyba !== null) { ?>
         <p class="chyba"><?= e($chyba) ?></p>
     <?php } ?>
@@ -23,7 +23,7 @@ $akcia = $jeNovy
     <input type="text" id="nazov" name="nazov" maxlength="100" value="<?= e($inzerat->nazov) ?>" required>
 
     <label for="popis">Popis</label>
-    <textarea id="popis" name="popis" rows="5"><?= e($inzerat->popis) ?></textarea>
+    <textarea id="popis" name="popis" rows="5" maxlength="500"><?= e($inzerat->popis) ?></textarea>
 
     <label for="cena">Cena (€)</label>
     <input type="number" id="cena" name="cena" min="0.01" max="1000000" step="0.01" value="<?= e($inzerat->cena) ?>" required>

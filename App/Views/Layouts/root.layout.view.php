@@ -12,6 +12,7 @@
     <title><?= App\Configuration::APP_NAME ?></title>
     <link rel="icon" type="image/png" href="<?= $link->asset('images/logo.png') ?>">
     <link rel="stylesheet" href="<?= $link->asset('css/style.css') ?>">
+    <script src="<?= $link->asset('js/script.js') ?>" defer></script>
 </head>
 <body>
     <header>

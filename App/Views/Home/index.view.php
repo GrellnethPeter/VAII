@@ -8,18 +8,19 @@
 <div class="toolbar">
     <h2>Inzeráty</h2>
 
-    <form class="search" role="search">
-        <input type="search" name="q" placeholder="Hľadať podľa kľúčového slova..." aria-label="Hľadať inzeráty">
+    <form class="search" id="hladanie-form" role="search">
+        <input type="search" id="f-hladat" name="q" placeholder="Hľadať podľa kľúčového slova..." aria-label="Hľadať inzeráty">
         <button type="submit" class="search-btn">Hľadať</button>
     </form>
 
     <div class="sort">
         <label for="zoradenie">Zoradiť podľa:</label>
         <select id="zoradenie" name="zoradenie">
-            <option>Najnovšie</option>
-            <option>Najlacnejšie</option>
-            <option>Najdrahšie</option>
-        </select>
+            <option value="datum-desc">Najnovšie</option>
+            <option value="cena-asc">Najlacnejšie</option>
+            <option value="cena-desc">Najdrahšie</option>
+            <option value="nazov-asc">Názov A–Z</option>
+    </select>
     </div>
 
     <a href="<?= $link->url('inzerat.pridat') ?>" class="add-btn">+ Pridať inzerát</a>
@@ -28,7 +29,7 @@
 <div class="layout">
     <aside class="filters">
         <h3>Filtre</h3>
-        <form method="get" action="<?= $link->url('home.index') ?>">
+        <form method="get" id="filter-form" action="<?= $link->url('home.index') ?>">
             <label for="kategoria">Kategória</label>
             <select id="kategoria" name="kategoria">
                 <option value="">Všetky</option>
@@ -42,12 +43,13 @@
 
             <label for="mesto">Lokalita</label>
             <select id="mesto" name="mesto">
-                <option>Všetky</option>
-                <option>Žilina</option>
-                <option>Martin</option>
-                <option>Bratislava</option>
-                <option>Košice</option>
-                <option>Čadca</option>
+                <option value="">Všetky</option>
+                <?php
+                $mesta = array_unique(array_map(fn($i) => $i->mesto, $inzeraty));
+                sort($mesta);
+                foreach ($mesta as $mesto) { ?>
+                    <option value="<?= e(mb_strtolower($mesto)) ?>"><?= e($mesto) ?></option>
+                <?php } ?>
             </select>
 
             <label for="cena-od">Cena (€)</label>
@@ -57,16 +59,21 @@
             </div>
 
             <button type="submit" class="btn btn-primary">Použiť filtre</button>
-            <a href="<?= $link->url('home.index') ?>" class="btn">Zrušiť filtre</a>
+            <button type="reset" class="btn">Zrušiť filtre</button>
         </form>
     </aside>
-
     <section class="listing">
-        <p class="count">Nájdených inzerátov: <?= count($inzeraty) ?></p>
+        <p class="count">Nájdených inzerátov: <span id="pocet-zobrazenych"><?= count($inzeraty) ?></span></p>
 
-        <div class="cards">
+        <div class="cards" id="home-cards">
             <?php foreach ($inzeraty as $inzerat) { ?>
-                <article class="card">
+                <article class="card"
+                         data-nazov="<?= e(mb_strtolower($inzerat->nazov)) ?>"
+                         data-popis="<?= e(mb_strtolower((string)$inzerat->popis)) ?>"
+                         data-cena="<?= e($inzerat->cena) ?>"
+                         data-mesto="<?= e(mb_strtolower($inzerat->mesto)) ?>"
+                         data-kategoria="<?= e($inzerat->kategoriaId) ?>"
+                         data-datum="<?= e(strtotime($inzerat->datum)) ?>">
                     <div class="card-img">obrázok inzerátu</div>
                     <div class="card-body">
                         <h3><?= e($inzerat->nazov) ?></h3>
@@ -77,6 +84,8 @@
                 </article>
             <?php } ?>
         </div>
+
+        <p class="prazdne" id="prazdne" hidden>Žiadny inzerát nezodpovedá filtrom.</p>
     </section>
 </div>
 
