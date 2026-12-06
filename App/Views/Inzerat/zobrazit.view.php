@@ -9,15 +9,13 @@
     <a href="<?= $link->url('inzerat.pridat') ?>" class="add-btn">+ Pridať inzerát</a>
 </div>
 
-<from class="filter-bar" id="filter-bar" onsubmit="return false;">
-    <input type="search" id="f-hladat" placeholder="Hľadať..." aria-labet="Hľadať">
+<form class="filter-bar" id="filter-bar" onsubmit="return false;">
+    <input type="search" id="f-hladat" placeholder="Hľadať..." aria-label="Hľadať">
     <select id="f-stav" aria-label="Stav">
         <option value="">Všetky stavy</option>
-        <option value="aktívny">Aktívne</option>
+        <option value="aktivny">Aktívne</option>
         <option value="ukonceny">Ukončené</option>
     </select>
-    <input type="number" id="f-cena-od" placeholder="Cena od" min="0" aria-label="Cena od">
-    <input type="number" id="f-cena-do" placeholder="Cena do" min="0" aria-label="Cena do">
     <select id="f-zoradenie" aria-label="Zoradenie">
         <option value="datum-desc">Najnovšie</option>
         <option value="datum-asc">Najstaršie</option>
@@ -26,7 +24,7 @@
         <option value="nazov-asc">Názov: A-Z</option>
     </select>
     <button type="reset" class="btn" id="f-reset">Resetovať filtre</button>
-</from>
+</form>
 
 <p class="count">Zobrazené: <span id="pocet-zobrazenych"><?= count($inzeraty) ?></span>
     z <?= count($inzeraty) ?></p>

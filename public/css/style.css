@@ -672,3 +672,13 @@ main {
 .card[hidden] {
     display: none;
 }
+
+.user a {
+    color: #fff;
+    text-decoration: none;
+    margin-left: 8px;
+}
+
+.user a:hover {
+    text-decoration: underline;
+}

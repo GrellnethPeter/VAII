@@ -71,4 +71,9 @@ class KategoriaController extends BaseController
         $kategoria->save();
         return null;
     }
+
+    public function authorize(Request $request, string $action): bool
+    {
+        return $this->user->isLoggedIn() && $this->user->isAdmin();
+    }
 }

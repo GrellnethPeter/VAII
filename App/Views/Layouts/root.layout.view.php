@@ -20,11 +20,23 @@
         <h1>Online bazár</h1>
         <nav>
             <a href="<?= $link->url('home.index') ?>">Domov</a>
-            <a href="<?= $link->url('inzerat.zobrazit') ?>">Moje inzeráty</a>
-            <a href="#">Správy</a>
-            <a href="<?= $link->url('kategoria.index') ?>">Admin panel</a>
+            <?php if ($user->isLoggedIn()) { ?>
+                <a href="<?= $link->url('inzerat.zobrazit') ?>">Moje inzeráty</a>
+                <a href="#">Správy</a>
+                <?php if ($user->isAdmin()) { ?>
+                    <a href="<?= $link->url('kategoria.index') ?>">Admin panel</a>
+                <?php } ?>
+            <?php } ?>
         </nav>
-        <div class="user">Používateľ</div>
+        <div class="user">
+            <?php if ($user->isLoggedIn()) { ?>
+                <?= e($user->getName()) ?>
+                <a href="<?= $link->url('auth.logout') ?>">Odhlásiť</a>
+            <?php } else { ?>
+                <a href="<?= $link->url('auth.login') ?>">Prihlásiť</a>
+                <a href="<?= $link->url('auth.register') ?>">Registrovať</a>
+            <?php } ?>
+        </div>
     </header>
 
     <main>

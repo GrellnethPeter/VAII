@@ -17,4 +17,5 @@ class Inzerat extends Model
     public ?string $stav = null;
     public ?string $datum = null;
     public ?int $kategoriaId = null;
+    public ?int $pouzivatelId = null;
 }

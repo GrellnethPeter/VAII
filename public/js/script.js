@@ -43,8 +43,8 @@ class InzeratFilter {
     }
 
     cislo(kluc) {
-        const v = this.hodnota(kluc);
-        return v === '' ? null : parseFloat(v);
+        const v = parseFloat(this.hodnota(kluc));
+        return isNaN(v) || v < 0 ? null : v;
     }
 
     nacitatFiltre() {
@@ -102,7 +102,7 @@ const PRAVIDLA_INZERATU = {
     popis: {max: 500, pocitadlo:true},
     cena: {povinne: true, cislo: true, min: 0.01, max: 1000000},
     mesto: {povinne: true, min: 2, max: 60},
-    kategoriaID: {povinne: true},
+    kategoriaId: {povinne: true},
 };
 
 class FormularValidator {
@@ -209,12 +209,23 @@ class NahladCeny {
     }
 }
 
+/** V číselných poliach nepovolí znamienka a exponent (e, +, -), ani cez vloženie zo schránky. */
+function zakazatZnamienka(vstup) {
+    vstup.addEventListener('keydown', e => {
+        if (['e', 'E', '+', '-'].includes(e.key)) e.preventDefault();
+    });
+    vstup.addEventListener('paste', e => {
+        const text = e.clipboardData.getData('text');
+        if (/[eE+-]/.test(text)) e.preventDefault();
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     // stránka "Moje inzeráty"
     const mojeInzeraty = document.getElementById('my-list');
     if (mojeInzeraty) {
         new InzeratFilter(mojeInzeraty, '.my-item', {
-            hladat: 'f-hladat', stav: 'f-stav', cenaOd: 'f-cena-od', cenaDo: 'f-cena-do',
+            hladat: 'f-hladat', stav: 'f-stav',
             zoradenie: 'f-zoradenie', pocet: 'pocet-zobrazenych', prazdne: 'prazdne', formular: 'filter-bar',
         });
     }
@@ -228,6 +239,12 @@ document.addEventListener('DOMContentLoaded', () => {
             formular: 'filter-form', hladanie: 'hladanie-form',
         });
     }
+
+    // filtre ceny: bez znamienok
+    ['cena-od', 'cena-do'].forEach(id => {
+        const vstup = document.getElementById(id);
+        if (vstup) zakazatZnamienka(vstup);
+    });
 
     const formular = document.getElementById('inzerat-form');
     if (formular) {

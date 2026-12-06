@@ -57,8 +57,6 @@
                 <input type="number" id="cena-od" name="cena_od" placeholder="od" min="0">
                 <input type="number" id="cena-do" name="cena_do" placeholder="do" min="0" aria-label="Cena do">
             </div>
-
-            <button type="submit" class="btn btn-primary">Použiť filtre</button>
             <button type="reset" class="btn">Zrušiť filtre</button>
         </form>
     </aside>

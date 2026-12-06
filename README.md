@@ -73,3 +73,10 @@ Návštevníci môžu inzeráty prehliadať a filtrovať podľa kategórie, loka
 - označenie inzerátu ako predaný
 - zoradenie inzerátov (cena, dátum)
 - správa používateľov v admin paneli
+
+## Testovacie účty
+| Meno  | Heslo     | Rola  |
+|-------|-----------|-------|
+| admin | admin123  | admin |
+| user  | user123   | user  |
+| user2 | user123   | user  |

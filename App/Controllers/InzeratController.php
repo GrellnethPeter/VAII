@@ -16,10 +16,12 @@ class InzeratController extends BaseController
         return $this->html();
     }
 
-    //read
+    // zobrazit(): admin vidí všetko, user len svoje
     public function zobrazit(Request $request): Response
     {
-        $inzeraty = Inzerat::getAll(null, [], 'datum DESC');
+        $inzeraty = $this->user->isAdmin()
+            ? Inzerat::getAll(null, [], 'datum DESC')
+            : Inzerat::getAll('pouzivatelId = ?', [$this->user->getId()], 'datum DESC');
         return $this->html(compact('inzeraty'));
     }
 
@@ -42,7 +44,7 @@ class InzeratController extends BaseController
     //update
     public function upravit(Request $request): Response
     {
-        $inzerat = Inzerat::getOne($request->get('id'));
+        $inzerat = $this->nacitatPovoleny($request->get('id'));
         if ($inzerat === null) {
             throw new HttpException(404, 'Inzerát nebol nájdený');
         }
@@ -61,7 +63,7 @@ class InzeratController extends BaseController
     public function vymazat(Request $request): Response
     {
         if ($request->isPost()) {
-            Inzerat::getOne($request->post('id'))?->delete();
+            $this->nacitatPovoleny($request->post('id'))->delete();
         }
         return $this->redirect($this->url('inzerat.zobrazit'));
     }
@@ -92,8 +94,27 @@ class InzeratController extends BaseController
         if ($inzerat->id === null) {
             $inzerat->datum = date('Y-m-d H:i:s');
             $inzerat->stav = 'aktivny';
+            $inzerat->pouzivatelId = $this->user->getId();
         }
         $inzerat->save();
         return null;
     }
+
+    public function authorize(Request $request, string $action): bool
+    {
+        return $this->user->isLoggedIn();
+    }
+
+    private function nacitatPovoleny(mixed $id): Inzerat
+    {
+        $inzerat = is_scalar($id) ? Inzerat::getOne($id) : null;
+        if ($inzerat === null) {
+            throw new HttpException(404, 'Inzerát nebol nájdený');
+        }
+        if (!$this->user->isAdmin() && (int)$inzerat->pouzivatelId !== $this->user->getId()) {
+            throw new HttpException(403);
+        }
+        return $inzerat;
+    }
+    
 }
