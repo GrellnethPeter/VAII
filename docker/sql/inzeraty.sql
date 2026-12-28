@@ -42,3 +42,22 @@ INSERT INTO inzeraty (nazov, popis, cena, mesto, stav, datum, kategoriaId, pouzi
 ('Horský bicykel', 'Málo používaný, 26 palcov.', 150.00, 'Žilina', 'aktivny', NOW(), 4, 2),
 ('Herný notebook', 'Dobrý stav, nová batéria.', 450.00, 'Martin', 'aktivny', NOW(), 1, 2),
 ('Kreslo', 'Kožené, drobné škrabance.', 45.00, 'Bratislava', 'ukonceny', NOW(), 3, 3);
+
+CREATE TABLE IF NOT EXISTS spravy (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    text VARCHAR(1000) NOT NULL,
+    datum DATETIME NOT NULL,
+    inzeratId INT UNSIGNED NOT NULL,
+    odosielatelId INT UNSIGNED NOT NULL,
+    prijemcaId INT UNSIGNED NOT NULL,
+    CONSTRAINT fk_spravy_inzerat FOREIGN KEY (inzeratId)
+        REFERENCES inzeraty (id) ON DELETE CASCADE,
+    CONSTRAINT fk_spravy_odosielatel FOREIGN KEY (odosielatelId)
+        REFERENCES pouzivatelia (id) ON DELETE CASCADE,
+    CONSTRAINT fk_spravy_prijemca FOREIGN KEY (prijemcaId)
+        REFERENCES pouzivatelia (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT INTO spravy (text, datum, inzeratId, odosielatelId, prijemcaId) VALUES
+('Dobrý deň, je bicykel ešte dostupný?', NOW(), 1, 3, 2),
+('Áno, je. Môžete si ho prísť pozrieť.', NOW(), 1, 2, 3);

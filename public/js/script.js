@@ -252,3 +252,65 @@ document.addEventListener('DOMContentLoaded', () => {
         new NahladCeny(formular.elements['cena']);
     }
 });
+
+/** Odoslanie správy cez AJAX bez obnovenia stránky. */
+class SpravaFormular {
+    constructor(formular, vlakno) {
+        this.formular = formular;
+        this.vlakno = vlakno;
+        this.text = formular.elements['text'];
+        this.chyba = formular.querySelector('.chyba-pole');
+        this.tlacidlo = formular.querySelector('button');
+        formular.addEventListener('submit', e => {
+            e.preventDefault();
+            this.odoslat();
+        });
+    }
+
+    async odoslat() {
+        if (this.text.value.trim() === '') {
+            this.chyba.textContent = 'Napíšte text správy.';
+            return;
+        }
+        this.tlacidlo.disabled = true; // ochrana pred dvojitým odoslaním
+        this.chyba.textContent = '';
+        try {
+            const odpoved = await fetch(this.formular.action, {
+                method: 'POST',
+                body: new FormData(this.formular),
+                headers: {'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest'},
+            });
+            const data = await odpoved.json();
+            if (!odpoved.ok) {
+                this.chyba.textContent = data.chyba ?? 'Správu sa nepodarilo odoslať.';
+                return;
+            }
+            this.pridat(data);
+            this.text.value = '';
+        } catch (e) {
+            // výpadok siete alebo vypršané prihlásenie (odpoveď nie je JSON)
+            this.chyba.textContent = 'Správu sa nepodarilo odoslať. Skúste obnoviť stránku.';
+        } finally {
+            this.tlacidlo.disabled = false;
+        }
+    }
+
+    // textContent namiesto innerHTML = ochrana proti XSS
+    pridat(data) {
+        const blok = document.createElement('div');
+        blok.className = 'sprava moja';
+        const text = document.createElement('p');
+        text.textContent = data.text;
+        const datum = document.createElement('small');
+        datum.textContent = data.datum;
+        blok.append(text, datum);
+        this.vlakno.appendChild(blok);
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const formular = document.getElementById('sprava-form');
+    if (formular) {
+        new SpravaFormular(formular, document.getElementById('vlakno'));
+    }
+});

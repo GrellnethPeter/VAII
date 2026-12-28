@@ -74,7 +74,7 @@
                          data-datum="<?= e(strtotime($inzerat->datum)) ?>">
                     <div class="card-img">obrázok inzerátu</div>
                     <div class="card-body">
-                        <h3><?= e($inzerat->nazov) ?></h3>
+                        <h3><a href="<?= $link->url('inzerat.detail', ['id' => $inzerat->id]) ?>"><?= e($inzerat->nazov) ?></a></h3>
                         <p class="popis"><?= e($inzerat->popis) ?></p>
                         <p class="price"><?= e($inzerat->cena) ?> €</p>
                         <p class="meta"><?= e($inzerat->mesto) ?></p>

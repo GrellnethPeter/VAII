@@ -52,6 +52,7 @@
                 </p>
             </div>
             <div class="my-actions">
+                <a href="<?= $link->url('inzerat.detail', ['id' => $inzerat->id]) ?>" class="btn">Detail</a>
                 <form method="post" action="<?= $link->url('inzerat.vymazat') ?>"
                     onsubmit="return confirm('Naozaj chcete vymazať tento inzerát?');">
                     <input type="hidden" name="id" value="<?= e($inzerat->id) ?>">

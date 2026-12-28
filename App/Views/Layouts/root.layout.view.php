@@ -12,7 +12,7 @@
     <title><?= App\Configuration::APP_NAME ?></title>
     <link rel="icon" type="image/png" href="<?= $link->asset('images/logo.png') ?>">
     <link rel="stylesheet" href="<?= $link->asset('css/style.css') ?>">
-    <script src="<?= $link->asset('js/script.js') ?>" defer></script>
+    <script src="<?= $link->asset('js/script.js') ?>?v=<?= filemtime(__DIR__ . '/../../../public/js/script.js') ?>" defer></script>
 </head>
 <body>
     <header>
@@ -22,7 +22,7 @@
             <a href="<?= $link->url('home.index') ?>">Domov</a>
             <?php if ($user->isLoggedIn()) { ?>
                 <a href="<?= $link->url('inzerat.zobrazit') ?>">Moje inzeráty</a>
-                <a href="#">Správy</a>
+                <a href="<?= $link->url('sprava.index') ?>">Správy</a>
                 <?php if ($user->isAdmin()) { ?>
                     <a href="<?= $link->url('kategoria.index') ?>">Admin panel</a>
                 <?php } ?>

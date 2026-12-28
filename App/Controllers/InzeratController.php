@@ -4,6 +4,8 @@ namespace App\Controllers;
 
 use App\Models\Inzerat;
 use App\Models\Kategoria;
+use App\Models\Pouzivatel;
+use App\Models\Sprava;
 use Framework\Core\BaseController;
 use Framework\Http\HttpException;
 use Framework\Http\Request;
@@ -102,7 +104,7 @@ class InzeratController extends BaseController
 
     public function authorize(Request $request, string $action): bool
     {
-        return $this->user->isLoggedIn();
+        return $action === 'detail' || $this->user->isLoggedIn();
     }
 
     private function nacitatPovoleny(mixed $id): Inzerat
@@ -117,4 +119,18 @@ class InzeratController extends BaseController
         return $inzerat;
     }
     
+    public function detail(Request $request): Response
+    {
+        $id = $request->get('id');
+        $inzerat = is_string($id) && ctype_digit($id) ? Inzerat::getOne((int)$id) : null;
+        if ($inzerat === null) {
+            throw new HttpException(404, 'Inzerát nebol nájdený');
+        }
+        $kategoria = $inzerat->kategoriaId === null ? null : Kategoria::getOne($inzerat->kategoriaId);
+        $predajca = Pouzivatel::getOne($inzerat->pouzivatelId);
+        $spravy = $this->user->isLoggedIn()
+            ? Sprava::vlakno($inzerat->id, $this->user->getId(), $inzerat->pouzivatelId)
+            : [];
+        return $this->html(compact('inzerat', 'kategoria', 'predajca', 'spravy'));
+    }
 }
