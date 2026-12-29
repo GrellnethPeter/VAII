@@ -10,6 +10,9 @@
 
 <article class="detail">
     <h2><?= e($inzerat->nazov) ?></h2>
+    <?php if ($inzerat->obrazok !== null) { ?>
+        <div class="detail-img"><?php require __DIR__ . '/_obrazok.view.php'; ?></div>
+    <?php } ?>
     <p class="price"><?= e($inzerat->cena) ?> €</p>
     <p class="meta">
         <?= e($inzerat->mesto) ?>, <?= e($kategoria?->nazov ?? 'bez kategórie') ?>,

@@ -15,6 +15,7 @@ class Inzerat extends Model
     public ?string $cena = null;
     public ?string $mesto = null;
     public ?string $stav = null;
+    public ?string $obrazok = null; // nastavuje len server po overení uploadu (nie je v $fillable)
     public ?string $datum = null;
     public ?int $kategoriaId = null;
     public ?int $pouzivatelId = null;

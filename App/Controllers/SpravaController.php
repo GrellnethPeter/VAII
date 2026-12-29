@@ -103,6 +103,26 @@ class SpravaController extends BaseController
         ]);
     }
 
+    // AJAX (polling): nové správy od druhého používateľa
+    public function nove(Request $request): Response
+    {
+        $spravy = Sprava::getAll(
+            'inzeratId = ? AND odosielatelId = ? AND prijemcaId = ? AND id > ?',
+            [
+                $this->cislo($request->get('id')),
+                $this->cislo($request->get('s')),
+                $this->user->getId(), // vždy len správy určené mne
+                $this->cislo($request->get('po')) ?? 0,
+            ],
+            'id ASC'
+        );
+        return $this->json(array_map(fn($s) => [
+            'id' => (int)$s->id,
+            'text' => $s->text,
+            'datum' => date('d.m.Y H:i', strtotime($s->datum)),
+        ], $spravy));
+    }
+
     private function chyba(string $hlaska, int $kod = 422): Response
     {
         return $this->json(['chyba' => $hlaska])->setStatusCode($kod);

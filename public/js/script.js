@@ -103,6 +103,7 @@ const PRAVIDLA_INZERATU = {
     cena: {povinne: true, cislo: true, min: 0.01, max: 1000000},
     mesto: {povinne: true, min: 2, max: 60},
     kategoriaId: {povinne: true},
+    obrazok: {subor: true},
 };
 
 class FormularValidator {
@@ -152,6 +153,12 @@ class FormularValidator {
     overit(nazov) {
         const {prvok} = this.polia[nazov];
         const pravidlo = this.pravidla[nazov];
+        if (pravidlo.subor) {
+            const subor = prvok.files[0];
+            if (!subor) return null;
+            if (!['image/jpeg', 'image/png', 'image/webp'].includes(subor.type)) return 'Povolené sú iba JPG, PNG a WebP.';
+            return subor.size > 2 * 1024 * 1024 ? 'Obrázok môže mať najviac 2 MB.' : null;
+        }
         const hodnota = prvok.value.trim();
 
         if (prvok.validity.badInput) return 'Zadajte platné číslo.';
@@ -220,6 +227,32 @@ function zakazatZnamienka(vstup) {
     });
 }
 
+/** Náhľad vybraného obrázka ešte pred odoslaním (File API, vygenerované s pomocou AI). */
+class NahladObrazka {
+    constructor(vstup) {
+        this.objectUrl = null;
+        this.obrazok = document.createElement('img');
+        this.obrazok.className = 'nahlad-obrazka';
+        this.obrazok.alt = 'Náhľad obrázka';
+        this.obrazok.hidden = true;
+        vstup.insertAdjacentElement('afterend', this.obrazok);
+        vstup.addEventListener('change', () => this.zobrazit(vstup.files[0]));
+    }
+
+    zobrazit(subor) {
+        if (this.objectUrl) {
+            URL.revokeObjectURL(this.objectUrl);
+            this.objectUrl = null;
+        }
+        const jeObrazok = subor && ['image/jpeg', 'image/png', 'image/webp'].includes(subor.type);
+        this.obrazok.hidden = !jeObrazok;
+        if (jeObrazok) {
+            this.objectUrl = URL.createObjectURL(subor);
+            this.obrazok.src = this.objectUrl;
+        }
+    }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     // stránka "Moje inzeráty"
     const mojeInzeraty = document.getElementById('my-list');
@@ -250,10 +283,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (formular) {
         new FormularValidator(formular, PRAVIDLA_INZERATU);
         new NahladCeny(formular.elements['cena']);
+        new NahladObrazka(formular.elements['obrazok']);
     }
 });
 
-/** Odoslanie správy cez AJAX bez obnovenia stránky. */
+/** Odoslanie správy cez AJAX bez obnovenia stránky + polling nových správ. */
 class SpravaFormular {
     constructor(formular, vlakno) {
         this.formular = formular;
@@ -261,10 +295,12 @@ class SpravaFormular {
         this.text = formular.elements['text'];
         this.chyba = formular.querySelector('.chyba-pole');
         this.tlacidlo = formular.querySelector('button');
+        this.posledne = vlakno.dataset.posledne;
         formular.addEventListener('submit', e => {
             e.preventDefault();
             this.odoslat();
         });
+        setTimeout(() => this.nacitatNove(), 3000);
     }
 
     async odoslat() {
@@ -295,10 +331,30 @@ class SpravaFormular {
         }
     }
 
+    async nacitatNove() {
+        if (!document.hidden) {
+            try {
+                const url = new URL(this.vlakno.dataset.url, window.location.href);
+                url.searchParams.set('po', this.posledne);
+                const odpoved = await fetch(url, {headers: {'Accept': 'application/json'}});
+                if (odpoved.status === 401 || odpoved.status === 403) return;
+                if (odpoved.ok) {
+                    for (const sprava of await odpoved.json()) {
+                        this.pridat(sprava, 'sprava');
+                        this.posledne = sprava.id;
+                    }
+                }
+            } catch (e) {
+                // výpadok: skúsime to znova o chvíľu
+            }
+        }
+        setTimeout(() => this.nacitatNove(), 3000);
+    }
+
     // textContent namiesto innerHTML = ochrana proti XSS
-    pridat(data) {
+    pridat(data, trieda = 'sprava moja') {
         const blok = document.createElement('div');
-        blok.className = 'sprava moja';
+        blok.className = trieda;
         const text = document.createElement('p');
         text.textContent = data.text;
         const datum = document.createElement('small');

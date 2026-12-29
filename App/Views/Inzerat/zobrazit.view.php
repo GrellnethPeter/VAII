@@ -39,7 +39,7 @@
                  data-cena="<?= e($inzerat->cena) ?>"
                  data-stav="<?= e($inzerat->stav) ?>"
                  data-datum="<?= e(strtotime($inzerat->datum)) ?>">
-            <div class="my-img">obrázok inzerátu</div>
+            <div class="my-img"><?php require __DIR__ . '/_obrazok.view.php'; ?></div>
             <div class="my-info">
                 <h3><a href="<?= $link->url('inzerat.upravit', ['id' => $inzerat->id]) ?>"><?= e($inzerat->nazov) ?></a></h3>
                 <p class="popis"><?= e($inzerat->popis) ?></p>

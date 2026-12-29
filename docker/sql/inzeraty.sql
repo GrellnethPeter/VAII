@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS inzeraty (
     cena DECIMAL(10,2) NOT NULL,
     mesto VARCHAR(60) NOT NULL,
     stav VARCHAR(20) NOT NULL DEFAULT 'aktivny',
+    obrazok VARCHAR(255) NULL,
     datum DATETIME NOT NULL,
     kategoriaId INT UNSIGNED NULL,
     pouzivatelId INT UNSIGNED NOT NULL,

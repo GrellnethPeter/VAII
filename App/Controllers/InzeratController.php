@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use App\Configuration;
 use App\Models\Inzerat;
 use App\Models\Kategoria;
 use App\Models\Pouzivatel;
@@ -10,9 +11,16 @@ use Framework\Core\BaseController;
 use Framework\Http\HttpException;
 use Framework\Http\Request;
 use Framework\Http\Responses\Response;
+use Framework\Http\UploadedFile;
 
 class InzeratController extends BaseController
 {
+    private const MAX_VELKOST_OBRAZKA = 2 * 1024 * 1024; // 2 MB
+    private const POVOLENE_TYPY = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/webp' => 'webp',
+    ];
     public function index(Request $request): Response
     {
         return $this->html();
@@ -65,22 +73,34 @@ class InzeratController extends BaseController
     public function vymazat(Request $request): Response
     {
         if ($request->isPost()) {
-            $this->nacitatPovoleny($request->post('id'))->delete();
+            $inzerat = $this->nacitatPovoleny($request->post('id'));
+            $inzerat->delete();
+            $this->zmazatObrazok($inzerat->obrazok);
         }
         return $this->redirect($this->url('inzerat.zobrazit'));
     }
 
-    //naplni model z formulara a ulozi ho do DB, vrati chybu ak sa vyskytne
+    // naplní model z formulára, overí vstupy aj obrázok a uloží ho do DB
+    // (časť validácie a spracovania obrázkov vygenerovaná s pomocou AI)
     private function naplnitUlozit(Request $request, Inzerat $inzerat): ?string
     {
         $inzerat->setFromRequest($request);
-        $inzerat->cena = str_replace(',', '.', (string)$inzerat->cena);
+        $inzerat->nazov = trim((string)$inzerat->nazov);
+        $inzerat->popis = trim((string)$inzerat->popis);
+        $inzerat->mesto = trim((string)$inzerat->mesto);
+        $inzerat->cena = str_replace(',', '.', trim((string)$inzerat->cena));
 
-        if (trim((string)$inzerat->nazov) === '') {
-            return 'Názov inzerátu nesmie byť prázdny.';
+        if (mb_strlen($inzerat->nazov) < 3 || mb_strlen($inzerat->nazov) > 100) {
+            return 'Názov inzerátu musí mať 3 až 100 znakov.';
         }
-        if (!is_numeric($inzerat->cena) || $inzerat->cena < 0.01 || $inzerat->cena > 1000000) {
-            return 'Cena musí byť v rozmedzí 0,01 € až 1 000 000 €.';
+        if (mb_strlen($inzerat->popis) > 500) {
+            return 'Popis môže mať najviac 500 znakov.';
+        }
+        if (!preg_match('/^\d+(?:\.\d{1,2})?$/', $inzerat->cena) || (float)$inzerat->cena < 0.01 || (float)$inzerat->cena > 1000000) {
+            return 'Cena musí byť kladné číslo (max. 2 desatinné miesta) v rozmedzí 0,01 € až 1 000 000 €.';
+        }
+        if (mb_strlen($inzerat->mesto) < 2 || mb_strlen($inzerat->mesto) > 60) {
+            return 'Mesto musí mať 2 až 60 znakov.';
         }
 
         // prepojenie na kategóriu (1:N), kategória je povinná a vyberá sa zo zoznamu
@@ -98,8 +118,76 @@ class InzeratController extends BaseController
             $inzerat->stav = 'aktivny';
             $inzerat->pouzivatelId = $this->user->getId();
         }
-        $inzerat->save();
+
+        // spracovanie obrázka až po úspešnej validácii textových polí
+        $staryObrazok = $inzerat->obrazok;
+        $novyObrazok = null;
+        $subor = $request->file('obrazok');
+        if ($subor instanceof UploadedFile && $subor->getError() !== UPLOAD_ERR_NO_FILE) {
+            $chybaObrazka = $this->ulozitObrazok($subor, $novyObrazok);
+            if ($chybaObrazka !== null) {
+                return $chybaObrazka;
+            }
+            $inzerat->obrazok = $novyObrazok;
+        } elseif ($request->post('odstranitObrazok') === '1') {
+            $inzerat->obrazok = null;
+        }
+
+        try {
+            $inzerat->save();
+        } catch (\Throwable $e) {
+            $this->zmazatObrazok($novyObrazok);
+            throw $e;
+        }
+        if ($staryObrazok !== null && $staryObrazok !== $inzerat->obrazok) {
+            $this->zmazatObrazok($staryObrazok);
+        }
         return null;
+    }
+
+    // overí nahraný obrázok (chyba, veľkosť, skutočný MIME typ cez finfo) a uloží ho pod náhodným menom
+    private function ulozitObrazok(UploadedFile $subor, ?string &$ulozenyNazov): ?string
+    {
+        if (!$subor->isOk()) {
+            return 'Obrázok sa nepodarilo nahrať (skontrolujte veľkosť, max. 2 MB).';
+        }
+        if ($subor->getSize() > self::MAX_VELKOST_OBRAZKA) {
+            return 'Obrázok môže mať najviac 2 MB.';
+        }
+
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
+        $mime = $finfo->file($subor->getFileTempPath());
+        if (!is_string($mime) || !isset(self::POVOLENE_TYPY[$mime])) {
+            return 'Povolené sú iba obrázky JPG, PNG a WebP.';
+        }
+
+        $adresar = $this->adresarUploadov();
+        if (!is_dir($adresar) && !mkdir($adresar, 0775, true) && !is_dir($adresar)) {
+            return 'Priečinok pre obrázky sa nepodarilo vytvoriť.';
+        }
+
+        $nazov = bin2hex(random_bytes(16)) . '.' . self::POVOLENE_TYPY[$mime];
+        if (!$subor->store($adresar . $nazov)) {
+            return 'Obrázok sa nepodarilo uložiť.';
+        }
+        $ulozenyNazov = $nazov;
+        return null;
+    }
+
+    private function zmazatObrazok(?string $nazov): void
+    {
+        if ($nazov === null || $nazov === '') {
+            return;
+        }
+        $cesta = $this->adresarUploadov() . basename($nazov);
+        if (is_file($cesta)) {
+            unlink($cesta);
+        }
+    }
+
+    private function adresarUploadov(): string
+    {
+        return dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . Configuration::UPLOAD_DIR;
     }
 
     public function authorize(Request $request, string $action): bool

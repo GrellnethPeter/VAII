@@ -14,7 +14,7 @@ $akcia = $jeNovy
     <h2><?= $jeNovy ? 'Pridať inzerát' : 'Upraviť inzerát' ?></h2>
 </div>
 
-<form class="form-card" id="inzerat-form" method="post" action="<?= $akcia ?>" novalidate>
+<form class="form-card" id="inzerat-form" method="post" action="<?= $akcia ?>" enctype="multipart/form-data" novalidate>
     <?php if ($chyba !== null) { ?>
         <p class="chyba"><?= e($chyba) ?></p>
     <?php } ?>
@@ -49,6 +49,16 @@ $akcia = $jeNovy
             <option value="ukonceny" <?= $inzerat->stav === 'ukonceny' ? 'selected' : '' ?>>ukončený</option>
         </select>
     <?php } ?>
+
+    <?php // Vygenerované s pomocou AI ?>
+    <label for="obrazok">Obrázok (JPG, PNG, WebP, max. 2 MB)</label>
+    <?php if ($inzerat->obrazok !== null) { ?>
+        <div class="detail-img"><?php require __DIR__ . '/_obrazok.view.php'; ?></div>
+        <label class="volba">
+            <input type="checkbox" name="odstranitObrazok" value="1"> Odstrániť obrázok
+        </label>
+    <?php } ?>
+    <input type="file" id="obrazok" name="obrazok" accept="image/jpeg,image/png,image/webp">
 
     <button type="submit" class="btn btn-primary">Uložiť</button>
     <a href="<?= $link->url('inzerat.zobrazit') ?>" class="btn">Zrušiť</a>

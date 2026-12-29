@@ -6,7 +6,9 @@
 /** @var \App\Models\Sprava[] $spravy */
 /** @var int $prijemcaId */
 ?>
-<div class="vlakno" id="vlakno">
+<div class="vlakno" id="vlakno"
+     data-url="<?= e($link->url('sprava.nove', ['id' => $inzerat->id, 's' => $prijemcaId])) ?>"
+     data-posledne="<?= $spravy === [] ? 0 : max(array_map(fn($s) => (int)$s->id, $spravy)) ?>">
     <?php foreach ($spravy as $sprava) { ?>
         <div class="sprava <?= $sprava->odosielatelId === $user->getId() ? 'moja' : '' ?>">
             <p><?= e($sprava->text) ?></p>
